@@ -168,7 +168,10 @@ class Media_SVG {
 		}
 
 		$previous = libxml_use_internal_errors( true );
-		$disabled = libxml_disable_entity_loader( true );
+
+		if ( \PHP_VERSION_ID < 80000 ) {
+			$disabled = libxml_disable_entity_loader( true );
+		}
 
 		$dom = new \DOMDocument();
 		$dom->preserveWhiteSpace = false;
@@ -178,7 +181,10 @@ class Media_SVG {
 
 		if ( ! $loaded ) {
 			libxml_use_internal_errors( $previous );
-			libxml_disable_entity_loader( $disabled );
+
+			if ( \PHP_VERSION_ID < 80000 ) {
+				libxml_disable_entity_loader( $disabled );
+			}
 
 			return new \WP_Error(
 				'wp_patropi_invalid_svg',
@@ -207,27 +213,33 @@ class Media_SVG {
 			}
 		}
 
-		// No modo strict, remove também atributos de eventos on*.
-		if ( 'strict' === $mode ) {
-			$all_nodes = $xpath->query( '//*' );
+		// Remove atributos de eventos on* e URIs perigosas em todos os modos
+		$all_nodes = $xpath->query( '//*' );
 
-			if ( $all_nodes ) {
-				foreach ( $all_nodes as $node ) {
-					if ( ! $node->hasAttributes() ) {
+		if ( $all_nodes ) {
+			foreach ( $all_nodes as $node ) {
+				if ( ! $node->hasAttributes() ) {
+					continue;
+				}
+
+				$attributes_to_remove = array();
+
+				foreach ( $node->attributes as $attribute ) {
+					// Remove event handlers (on*)
+					if ( 0 === stripos( $attribute->name, 'on' ) ) {
+						$attributes_to_remove[] = $attribute->name;
 						continue;
 					}
 
-					$attributes_to_remove = array();
-
-					foreach ( $node->attributes as $attribute ) {
-						if ( 0 === stripos( $attribute->name, 'on' ) ) {
-							$attributes_to_remove[] = $attribute->name;
-						}
+					// Remove URIs perigosas (javascript:, data:)
+					$val = strtolower( trim( $attribute->value ) );
+					if ( 0 === strpos( $val, 'javascript:' ) || 0 === strpos( $val, 'data:' ) || 0 === strpos( $val, 'vbscript:' ) ) {
+						$attributes_to_remove[] = $attribute->name;
 					}
+				}
 
-					foreach ( $attributes_to_remove as $attr_name ) {
-						$node->removeAttribute( $attr_name );
-					}
+				foreach ( $attributes_to_remove as $attr_name ) {
+					$node->removeAttribute( $attr_name );
 				}
 			}
 		}
@@ -235,7 +247,9 @@ class Media_SVG {
 		$cleaned = $dom->saveXML();
 
 		libxml_use_internal_errors( $previous );
-		libxml_disable_entity_loader( $disabled );
+		if ( \PHP_VERSION_ID < 80000 ) {
+			libxml_disable_entity_loader( $disabled );
+		}
 
 		if ( false === $cleaned ) {
 			return new \WP_Error(

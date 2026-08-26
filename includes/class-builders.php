@@ -50,12 +50,10 @@ class Builders {
 		$block_divi      = in_array( $mode, array( 'divi', 'both' ), true );
 
 		if ( $block_elementor ) {
-			add_action( 'admin_init', array( $this, 'maybe_block_elementor_admin' ), 1 );
 			add_action( 'elementor/editor/before_enqueue_scripts', array( $this, 'block_elementor_editor' ), 1 );
 		}
 
 		if ( $block_divi ) {
-			add_action( 'admin_init', array( $this, 'maybe_block_divi_admin' ), 1 );
 			add_action( 'et_builder_ready', array( $this, 'block_divi_builder' ), 1 );
 		}
 	}
@@ -70,22 +68,6 @@ class Builders {
 	}
 
 	/**
-	 * Bloqueia acesso ao editor do Elementor via admin_init.
-	 */
-	public function maybe_block_elementor_admin() {
-		if ( $this->user_can_use_builder() ) {
-			return;
-		}
-
-		// URL padrão do editor Elementor: post.php?post=ID&action=elementor
-		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-		if ( 'elementor' === $action ) {
-			$this->deny_builder_access( __( 'Elementor', 'wp-patropi-tweaks' ) );
-		}
-	}
-
-	/**
 	 * Bloqueia o carregamento do editor do Elementor.
 	 */
 	public function block_elementor_editor() {
@@ -94,22 +76,6 @@ class Builders {
 		}
 
 		$this->deny_builder_access( __( 'Elementor', 'wp-patropi-tweaks' ) );
-	}
-
-	/**
-	 * Bloqueia acesso ao Divi Builder via admin_init.
-	 */
-	public function maybe_block_divi_admin() {
-		if ( $this->user_can_use_builder() ) {
-			return;
-		}
-
-		// O Divi Builder no admin usa URL com ?et_fb=1 ou action=edit&et_fb=1
-		$et_fb = isset( $_GET['et_fb'] ) ? sanitize_text_field( wp_unslash( $_GET['et_fb'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-		if ( '1' === $et_fb ) {
-			$this->deny_builder_access( __( 'Divi Builder', 'wp-patropi-tweaks' ) );
-		}
 	}
 
 	/**
