@@ -1,0 +1,250 @@
+/**
+ * Estilos administrativos do WP Patropi Tweaks.
+ *
+ * Utiliza classes nativas do WordPress + ajustes leves próprios.
+ */
+
+/* Wrapper geral */
+.wp-patropi-wrap {
+	max-width: 960px;
+}
+
+.wp-patropi-wrap h1 {
+	margin-bottom: 20px;
+}
+
+/* Abas */
+.wp-patropi-tabs {
+	margin-bottom: 0;
+}
+
+/* Conteúdo das abas */
+.wp-patropi-tab-content {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-top: none;
+	padding: 20px;
+}
+
+/* Cards de opções */
+.wp-patropi-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	padding: 20px;
+	margin-bottom: 20px;
+}
+
+.wp-patropi-card h2 {
+	margin-top: 0;
+	font-size: 1.3em;
+}
+
+.wp-patropi-card p {
+	color: #646970;
+	margin-bottom: 0;
+}
+
+/* Grupos de campos */
+.wp-patropi-field {
+	margin-bottom: 25px;
+}
+
+.wp-patropi-field:last-child {
+	margin-bottom: 0;
+}
+
+.wp-patropi-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.wp-patropi-field .description {
+	display: block;
+	color: #646970;
+	margin-top: 6px;
+	font-size: 13px;
+}
+
+/* Selects */
+.wp-patropi-field select {
+	min-width: 300px;
+}
+
+/* Toggle switch em CSS puro */
+.wp-patropi-toggle {
+	position: relative;
+	display: inline-block;
+	width: 48px;
+	height: 26px;
+}
+
+.wp-patropi-toggle input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.wp-patropi-toggle-slider {
+	position: absolute;
+	cursor: pointer;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: #c3c4c7;
+	transition: 0.3s;
+	border-radius: 26px;
+}
+
+.wp-patropi-toggle-slider:before {
+	position: absolute;
+	content: "";
+	height: 20px;
+	width: 20px;
+	left: 3px;
+	bottom: 3px;
+	background-color: white;
+	transition: 0.3s;
+	border-radius: 50%;
+}
+
+.wp-patropi-toggle input:checked + .wp-patropi-toggle-slider {
+	background-color: #2271b1;
+}
+
+.wp-patropi-toggle input:focus + .wp-patropi-toggle-slider {
+	box-shadow: 0 0 1px #2271b1;
+}
+
+.wp-patropi-toggle input:checked + .wp-patropi-toggle-slider:before {
+	transform: translateX(22px);
+}
+
+/* Linha do toggle com label */
+.wp-patropi-toggle-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wp-patropi-toggle-row .toggle-label {
+	font-weight: 400;
+}
+
+/* Botão de ação secundário */
+.wp-patropi-button-secondary {
+	margin-top: 10px;
+}
+
+/* Avisos de conflito */
+.wp-patropi-notice {
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+	padding: 12px 15px;
+	margin: 15px 0;
+	color: #3c434a;
+}
+
+.wp-patropi-notice p {
+	margin: 0;
+}
+
+.wp-patropi-cards-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 20px;
+	margin-bottom: 20px;
+}
+
+.wp-patropi-card-metric {
+	text-align: center;
+}
+
+.wp-patropi-card-metric h3 {
+	margin-top: 0;
+	margin-bottom: 15px;
+	font-size: 1.1em;
+	color: #646970;
+}
+
+.wp-patropi-metric-value {
+	font-size: 2em;
+	font-weight: 600;
+	color: #2271b1;
+}
+
+/* Aviso de backup */
+.wp-patropi-warning-text {
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+	padding: 10px 12px;
+	color: #3c434a;
+}
+
+/* Campo condicional de revisões */
+.wp-patropi-revisions-keep {
+	margin-left: 20px;
+	padding-left: 15px;
+	border-left: 3px solid #c3c4c7;
+}
+
+.wp-patropi-revisions-keep.hidden {
+	display: none;
+}
+
+/* Lista de diagnósticos */
+.wp-patropi-diagnostic-list {
+	margin-top: 25px;
+}
+
+.wp-patropi-diagnostic-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.wp-patropi-diagnostic-item:last-child {
+	border-bottom: none;
+}
+
+.wp-patropi-diagnostic-label {
+	color: #646970;
+}
+
+.wp-patropi-diagnostic-count {
+	color: #3c434a;
+	margin-left: 5px;
+}
+
+/* Botão de limpar revisões desabilitado */
+.wp-patropi-clean-revisions.disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.wp-patropi-save-notice {
+	color: #d63638;
+	font-size: 12px;
+	margin-left: 10px;
+	font-style: italic;
+}
+
+.wp-patropi-save-notice.hidden {
+	display: none;
+}
+
+/* Responsividade básica */
+@media screen and (max-width: 782px) {
+	.wp-patropi-field select {
+		width: 100%;
+		min-width: auto;
+	}
+
+	.wp-patropi-cards-grid {
+		grid-template-columns: 1fr;
+	}
+}
