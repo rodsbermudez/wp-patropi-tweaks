@@ -34,6 +34,13 @@ class Logs {
 	const MAX_READ_SIZE = 2097152;
 
 	/**
+	 * Profundidade máxima para busca recursiva.
+	 *
+	 * @var int
+	 */
+	const MAX_SEARCH_DEPTH = 3;
+
+	/**
 	 * Retorna a lista de arquivos de log descobertos.
 	 *
 	 * @return array Lista de caminhos absolutos indexados por identificador seguro.
@@ -41,22 +48,36 @@ class Logs {
 	public function discover_log_files() {
 		$files = array();
 
-		// Debug log padrão do WordPress.
-		$debug_log = WP_CONTENT_DIR . '/debug.log';
-		if ( file_exists( $debug_log ) && is_readable( $debug_log ) ) {
-			$files['wp-content-debug-log'] = $debug_log;
+		// 1. Debug log configurado pela constante WP_DEBUG_LOG.
+		$debug_log = $this->get_debug_log_path();
+		if ( $debug_log && file_exists( $debug_log ) && is_readable( $debug_log ) ) {
+			$key = $this->generate_file_key( $debug_log );
+			$files[ $key ] = $debug_log;
 		}
 
-		// Arquivos .log dentro de wp-content/.
-		$log_files = $this->find_files_by_extension( WP_CONTENT_DIR, 'log' );
-		foreach ( $log_files as $file ) {
-			$key = $this->generate_file_key( $file );
-			if ( ! isset( $files[ $key ] ) ) {
-				$files[ $key ] = $file;
+		// 2. Arquivos .log dentro de wp-content/ (com limite de profundidade).
+		try {
+			$log_files = $this->find_files_by_extension( WP_CONTENT_DIR, 'log', self::MAX_SEARCH_DEPTH );
+			foreach ( $log_files as $file ) {
+				$key = $this->generate_file_key( $file );
+				if ( ! isset( $files[ $key ] ) ) {
+					$files[ $key ] = $file;
+				}
+			}
+		} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+			// Ignora erros de permissão na busca recursiva.
+		}
+
+		// 3. Log configurado no PHP (error_log), se estiver dentro do WordPress.
+		$php_error_log = ini_get( 'error_log' );
+		if ( $php_error_log && file_exists( $php_error_log ) && is_readable( $php_error_log ) ) {
+			$key = $this->generate_file_key( $php_error_log );
+			if ( ! isset( $files[ $key ] ) && $this->is_allowed_path( $php_error_log ) ) {
+				$files[ $key ] = $php_error_log;
 			}
 		}
 
-		// Arquivos comuns na raiz do WordPress.
+		// 4. Arquivos comuns na raiz do WordPress.
 		$root_logs = array(
 			ABSPATH . 'error_log',
 			ABSPATH . 'php_errorlog',
@@ -76,32 +97,57 @@ class Logs {
 	}
 
 	/**
+	 * Retorna o caminho do debug log baseado na constante WP_DEBUG_LOG.
+	 *
+	 * @return string|null
+	 */
+	private function get_debug_log_path() {
+		if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
+			if ( true === WP_DEBUG_LOG ) {
+				return WP_CONTENT_DIR . '/debug.log';
+			}
+
+			if ( is_string( WP_DEBUG_LOG ) ) {
+				return WP_DEBUG_LOG;
+			}
+		}
+
+		return WP_CONTENT_DIR . '/debug.log';
+	}
+
+	/**
 	 * Encontra arquivos por extensão dentro de um diretório.
 	 *
 	 * @param string $dir       Diretório base.
 	 * @param string $extension Extensão sem ponto.
+	 * @param int    $depth     Profundidade máxima de busca.
 	 * @return array
 	 */
-	private function find_files_by_extension( $dir, $extension ) {
+	private function find_files_by_extension( $dir, $extension, $depth = 3 ) {
 		$files = array();
 
 		if ( ! is_dir( $dir ) || ! is_readable( $dir ) ) {
 			return $files;
 		}
 
-		$iterator = new \RecursiveIteratorIterator(
-			new \RecursiveDirectoryIterator( $dir, \RecursiveDirectoryIterator::SKIP_DOTS ),
-			\RecursiveIteratorIterator::SELF_FIRST
-		);
+		try {
+			$iterator = new \RecursiveIteratorIterator(
+				new \RecursiveDirectoryIterator( $dir, \RecursiveDirectoryIterator::SKIP_DOTS ),
+				\RecursiveIteratorIterator::SELF_FIRST
+			);
+			$iterator->setMaxDepth( $depth );
 
-		foreach ( $iterator as $file ) {
-			if ( ! $file->isFile() ) {
-				continue;
-			}
+			foreach ( $iterator as $file ) {
+				if ( ! $file->isFile() ) {
+					continue;
+				}
 
-			if ( strtolower( $file->getExtension() ) === strtolower( $extension ) ) {
-				$files[] = $file->getPathname();
+				if ( strtolower( $file->getExtension() ) === strtolower( $extension ) ) {
+					$files[] = $file->getPathname();
+				}
 			}
+		} catch ( \Exception $e ) {
+			// Retorna o que conseguiu encontrar antes do erro.
 		}
 
 		return $files;
@@ -115,8 +161,14 @@ class Logs {
 	 */
 	private function generate_file_key( $file ) {
 		$file = wp_normalize_path( $file );
+		$key  = str_replace( array( '/', '\\', '.', ':' ), '-', $file );
 
-		return sanitize_key( str_replace( array( '/', '\\', '.', ':' ), '-', $file ) );
+		// Evita chaves muito longas.
+		if ( strlen( $key ) > 80 ) {
+			$key = substr( $key, -80 );
+		}
+
+		return sanitize_key( $key );
 	}
 
 	/**
@@ -138,10 +190,11 @@ class Logs {
 	 * @return bool
 	 */
 	public function is_allowed_path( $file ) {
-		$file = wp_normalize_path( realpath( $file ) );
+		$real_file = wp_normalize_path( realpath( $file ) );
 
-		if ( false === $file ) {
-			return false;
+		if ( false === $real_file ) {
+			// Se realpath falhar, valida pelo caminho informado.
+			$real_file = wp_normalize_path( $file );
 		}
 
 		$allowed_roots = array(
@@ -150,7 +203,7 @@ class Logs {
 		);
 
 		foreach ( $allowed_roots as $root ) {
-			if ( 0 === strpos( $file, $root ) ) {
+			if ( 0 === strpos( $real_file, $root ) ) {
 				return true;
 			}
 		}
@@ -256,6 +309,27 @@ class Logs {
 			'database'   => __( 'Database Error', 'wp-patropi-tweaks' ),
 			'stack'      => __( 'Stack Trace', 'wp-patropi-tweaks' ),
 			'info'       => __( 'Info / Outro', 'wp-patropi-tweaks' ),
+		);
+	}
+
+	/**
+	 * Retorna informações de debug sobre os caminhos verificados.
+	 *
+	 * Útil para entender por que um log não foi encontrado.
+	 *
+	 * @return array
+	 */
+	public function get_debug_info() {
+		$debug_log = $this->get_debug_log_path();
+
+		return array(
+			'wp_debug_log_constant' => defined( 'WP_DEBUG_LOG' ) ? WP_DEBUG_LOG : __( 'não definido', 'wp-patropi-tweaks' ),
+			'wp_debug_log_path'     => $debug_log,
+			'wp_debug_log_exists'   => file_exists( $debug_log ) && is_readable( $debug_log ),
+			'php_error_log'         => ini_get( 'error_log' ),
+			'php_error_log_exists'  => ini_get( 'error_log' ) && file_exists( ini_get( 'error_log' ) ) && is_readable( ini_get( 'error_log' ) ),
+			'wp_content_dir'        => WP_CONTENT_DIR,
+			'abspath'               => ABSPATH,
 		);
 	}
 }

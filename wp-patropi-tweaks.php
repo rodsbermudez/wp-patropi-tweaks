@@ -3,7 +3,7 @@
  * Plugin Name: WP Patropi Tweaks
  * Plugin URI:  https://patropi.com
  * Description: Plugin modular de otimizações, segurança e performance para WordPress.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Patropi
  * Author URI:  https://patropi.com
  * License:     GPL-2.0+
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Define constantes fundamentais do plugin.
  */
-define( 'WP_PATROPI_VERSION', '1.0.0' );
+define( 'WP_PATROPI_VERSION', '1.0.1' );
 define( 'WP_PATROPI_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_PATROPI_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'WP_PATROPI_OPTION_NAME', 'wp_patropi_options' );

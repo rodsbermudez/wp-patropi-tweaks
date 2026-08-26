@@ -84,6 +84,44 @@ class Admin_Logs {
 					<div class="wp-patropi-notice">
 						<p><?php esc_html_e( 'Nenhum arquivo de log foi encontrado.', 'wp-patropi-tweaks' ); ?></p>
 					</div>
+
+					<?php
+					$debug = $this->logs->get_debug_info();
+					?>
+					<div class="wp-patropi-card">
+						<h3><?php esc_html_e( 'Informações de Diagnóstico', 'wp-patropi-tweaks' ); ?></h3>
+						<p><?php esc_html_e( 'Caminhos verificados pelo plugin:', 'wp-patropi-tweaks' ); ?></p>
+						<ul>
+							<li>
+								<strong>WP_DEBUG_LOG:</strong>
+								<?php echo esc_html( is_bool( $debug['wp_debug_log_constant'] ) ? ( $debug['wp_debug_log_constant'] ? 'true' : 'false' ) : $debug['wp_debug_log_constant'] ); ?>
+							</li>
+							<li>
+								<strong><?php esc_html_e( 'Caminho do debug log:', 'wp-patropi-tweaks' ); ?></strong>
+								<?php echo esc_html( $debug['wp_debug_log_path'] ); ?>
+								(<?php echo $debug['wp_debug_log_exists'] ? esc_html__( 'existe', 'wp-patropi-tweaks' ) : esc_html__( 'não encontrado ou sem permissão', 'wp-patropi-tweaks' ); ?>)
+							</li>
+							<li>
+								<strong><?php esc_html_e( 'PHP error_log:', 'wp-patropi-tweaks' ); ?></strong>
+								<?php echo esc_html( $debug['php_error_log'] ?: __( 'não configurado', 'wp-patropi-tweaks' ) ); ?>
+								(<?php echo $debug['php_error_log_exists'] ? esc_html__( 'existe', 'wp-patropi-tweaks' ) : esc_html__( 'não encontrado ou sem permissão', 'wp-patropi-tweaks' ); ?>)
+							</li>
+							<li>
+								<strong><?php esc_html_e( 'WP_CONTENT_DIR:', 'wp-patropi-tweaks' ); ?></strong>
+								<?php echo esc_html( $debug['wp_content_dir'] ); ?>
+							</li>
+							<li>
+								<strong><?php esc_html_e( 'ABSPATH:', 'wp-patropi-tweaks' ); ?></strong>
+								<?php echo esc_html( $debug['abspath'] ); ?>
+							</li>
+						</ul>
+						<p class="description">
+							<?php esc_html_e( 'Dica: para ativar o log de debug do WordPress, adicione as seguintes constantes ao wp-config.php:', 'wp-patropi-tweaks' ); ?>
+						</p>
+						<pre><code>define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_LOG', true );
+define( 'WP_DEBUG_DISPLAY', false );</code></pre>
+					</div>
 				<?php else : ?>
 					<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 						<input type="hidden" name="page" value="<?php echo esc_attr( self::MENU_SLUG ); ?>">
