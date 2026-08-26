@@ -188,10 +188,9 @@ class Comments_Spam {
 
 		$deleted = $this->clean_spam_trash_comments();
 
-		$redirect = remove_query_arg( array( 'wp_patropi_action', '_wpnonce' ) );
+		$redirect = admin_url( 'admin.php?page=wp-patropi&tab=comments' );
 		$redirect = add_query_arg(
 			array(
-				'tab'                => 'comments',
 				'wp_patropi_message' => 'cleaned',
 				'wp_patropi_count'   => absint( $deleted ),
 			),
@@ -250,7 +249,7 @@ class Comments_Spam {
 	 * @return string
 	 */
 	public static function get_cleanup_url() {
-		$url = admin_url( 'admin.php?page=' . Admin::MENU_SLUG );
+		$url = admin_url( 'admin.php?page=wp-patropi&tab=comments' );
 
 		return wp_nonce_url(
 			add_query_arg( 'wp_patropi_action', 'clean_spam_trash', $url ),

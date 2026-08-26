@@ -237,6 +237,114 @@
 	display: none;
 }
 
+/* Filtros de logs */
+.wp-patropi-log-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 15px 0 20px;
+}
+
+.wp-patropi-log-filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.wp-patropi-log-filter input {
+	margin: 0;
+}
+
+.wp-patropi-log-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: #fff;
+	background: #646970;
+}
+
+.wp-patropi-log-badge-fatal {
+	background: #d63638;
+}
+
+.wp-patropi-log-badge-error {
+	background: #d63638;
+}
+
+.wp-patropi-log-badge-warning {
+	background: #dba617;
+	color: #1d2327;
+}
+
+.wp-patropi-log-badge-notice {
+	background: #2271b1;
+}
+
+.wp-patropi-log-badge-deprecated {
+	background: #c9356e;
+}
+
+.wp-patropi-log-badge-parse {
+	background: #d63638;
+}
+
+.wp-patropi-log-badge-database {
+	background: #1d2327;
+}
+
+.wp-patropi-log-badge-stack {
+	background: #3582c4;
+}
+
+.wp-patropi-log-badge-info {
+	background: #646970;
+}
+
+/* Tabela de logs */
+.wp-patropi-log-table-wrapper {
+	overflow-x: auto;
+	margin-top: 20px;
+}
+
+.wp-patropi-log-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wp-patropi-log-table th,
+.wp-patropi-log-table td {
+	padding: 10px 12px;
+	vertical-align: top;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.wp-patropi-log-table th {
+	background: #f6f7f7;
+	font-weight: 600;
+	text-align: left;
+}
+
+.wp-patropi-log-table code {
+	background: transparent;
+	padding: 0;
+	font-size: 12px;
+	word-break: break-word;
+}
+
+.wp-patropi-log-col-type {
+	width: 120px;
+}
+
+.wp-patropi-log-col-time {
+	width: 160px;
+	white-space: nowrap;
+}
+
 /* Responsividade básica */
 @media screen and (max-width: 782px) {
 	.wp-patropi-field select {

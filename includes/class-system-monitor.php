@@ -167,10 +167,9 @@ class System_Monitor {
 				break;
 		}
 
-		$redirect = remove_query_arg( array( 'wp_patropi_action', '_wpnonce', 'revisions_keep' ) );
+		$redirect = admin_url( 'admin.php?page=' . Admin_Monitor::MENU_SLUG );
 		$redirect = add_query_arg(
 			array(
-				'tab'                => 'system',
 				'wp_patropi_message' => 'db_cleaned',
 				'wp_patropi_count'   => absint( $deleted ),
 			),
@@ -565,7 +564,7 @@ class System_Monitor {
 	 * @return string
 	 */
 	public static function get_recalc_url() {
-		$url = admin_url( 'admin.php?page=' . Admin::MENU_SLUG );
+		$url = admin_url( 'admin.php?page=' . Admin_Monitor::MENU_SLUG );
 
 		return wp_nonce_url(
 			add_query_arg( 'wp_patropi_action', 'recalc_system_sizes', $url ),
@@ -581,7 +580,7 @@ class System_Monitor {
 	 * @return string
 	 */
 	public static function get_cleanup_url( $action, array $extras = array() ) {
-		$url = admin_url( 'admin.php?page=' . Admin::MENU_SLUG );
+		$url = admin_url( 'admin.php?page=' . Admin_Monitor::MENU_SLUG );
 
 		$url = add_query_arg( 'wp_patropi_action', $action, $url );
 

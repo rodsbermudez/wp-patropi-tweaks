@@ -60,6 +60,11 @@ class Loader {
 		require_once WP_PATROPI_PLUGIN_DIR . 'includes/class-media-svg.php';
 		require_once WP_PATROPI_PLUGIN_DIR . 'includes/class-builders.php';
 		require_once WP_PATROPI_PLUGIN_DIR . 'includes/class-system-monitor.php';
+		require_once WP_PATROPI_PLUGIN_DIR . 'includes/class-logs.php';
+		require_once WP_PATROPI_PLUGIN_DIR . 'admin/class-admin-field-renderer.php';
+		require_once WP_PATROPI_PLUGIN_DIR . 'admin/class-admin-security.php';
+		require_once WP_PATROPI_PLUGIN_DIR . 'admin/class-admin-monitor.php';
+		require_once WP_PATROPI_PLUGIN_DIR . 'admin/class-admin-logs.php';
 		require_once WP_PATROPI_PLUGIN_DIR . 'admin/class-admin.php';
 	}
 

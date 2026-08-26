@@ -113,5 +113,32 @@
 			toggleRevisionsKeep();
 			updateCleanRevisionsButton();
 		}
+
+		/**
+		 * Filtra linhas da tabela de logs conforme checkboxes de tipo.
+		 */
+		var logFilters = document.querySelectorAll('.wp-patropi-log-filter input');
+		var logRows = document.querySelectorAll('.wp-patropi-log-table tbody tr');
+
+		if (logFilters.length && logRows.length) {
+			var applyLogFilters = function () {
+				var activeTypes = Array.from(logFilters)
+					.filter(function (input) { return input.checked; })
+					.map(function (input) { return input.value; });
+
+				logRows.forEach(function (row) {
+					var type = row.getAttribute('data-type');
+					if (activeTypes.indexOf(type) !== -1) {
+						row.style.display = '';
+					} else {
+						row.style.display = 'none';
+					}
+				});
+			};
+
+			logFilters.forEach(function (input) {
+				input.addEventListener('change', applyLogFilters);
+			});
+		}
 	});
 })();
