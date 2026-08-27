@@ -200,24 +200,21 @@ class Media_SVG {
 
 		$xpath = new \DOMXPath( $dom );
 
-		// Remove tags proibidas.
-		foreach ( $blocked_tags as $tag ) {
-			$nodes = $xpath->query( '//' . $tag );
-
-			if ( ! $nodes || 0 === $nodes->length ) {
-				continue;
-			}
-
-			foreach ( $nodes as $node ) {
-				$node->parentNode->removeChild( $node );
-			}
-		}
-
-		// Remove atributos de eventos on* e URIs perigosas em todos os modos
 		$all_nodes = $xpath->query( '//*' );
 
 		if ( $all_nodes ) {
+			// Usando um array para guardar nós a serem removidos, pois remover
+			// durante a iteração pode bagunçar a lista de nós
+			$nodes_to_remove = array();
+
 			foreach ( $all_nodes as $node ) {
+				$tag_name = strtolower( $node->nodeName );
+
+				if ( in_array( $tag_name, $blocked_tags, true ) ) {
+					$nodes_to_remove[] = $node;
+					continue;
+				}
+
 				if ( ! $node->hasAttributes() ) {
 					continue;
 				}
@@ -240,6 +237,13 @@ class Media_SVG {
 
 				foreach ( $attributes_to_remove as $attr_name ) {
 					$node->removeAttribute( $attr_name );
+				}
+			}
+
+			// Remove as tags proibidas
+			foreach ( $nodes_to_remove as $node ) {
+				if ( $node->parentNode ) {
+					$node->parentNode->removeChild( $node );
 				}
 			}
 		}
