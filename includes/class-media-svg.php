@@ -200,24 +200,20 @@ class Media_SVG {
 
 		$xpath = new \DOMXPath( $dom );
 
-		// Remove tags proibidas.
-		foreach ( $blocked_tags as $tag ) {
-			$nodes = $xpath->query( '//' . $tag );
-
-			if ( ! $nodes || 0 === $nodes->length ) {
-				continue;
-			}
-
-			foreach ( $nodes as $node ) {
-				$node->parentNode->removeChild( $node );
-			}
-		}
-
-		// Remove atributos de eventos on* e URIs perigosas em todos os modos
-		$all_nodes = $xpath->query( '//*' );
+		$all_nodes       = $xpath->query( '//*' );
+		$nodes_to_remove = array();
 
 		if ( $all_nodes ) {
 			foreach ( $all_nodes as $node ) {
+				// Remove tags proibidas (case-insensitive e prevenindo bypass de namespace).
+				$tag_name = strtolower( $node->localName );
+
+				if ( in_array( $tag_name, $blocked_tags, true ) ) {
+					$nodes_to_remove[] = $node;
+					continue;
+				}
+
+				// Remove atributos de eventos on* e URIs perigosas.
 				if ( ! $node->hasAttributes() ) {
 					continue;
 				}
@@ -225,14 +221,15 @@ class Media_SVG {
 				$attributes_to_remove = array();
 
 				foreach ( $node->attributes as $attribute ) {
-					// Remove event handlers (on*)
+					// Remove event handlers (on*).
 					if ( 0 === stripos( $attribute->name, 'on' ) ) {
 						$attributes_to_remove[] = $attribute->name;
 						continue;
 					}
 
-					// Remove URIs perigosas (javascript:, data:)
-					$val = strtolower( trim( $attribute->value ) );
+					// Remove URIs perigosas (javascript:, data:, vbscript:).
+					// Adicionado preg_replace para limpar espaços/tabulações internas do valor.
+					$val = strtolower( preg_replace( '/[\s\x00-\x1F]+/', '', $attribute->value ) );
 					if ( 0 === strpos( $val, 'javascript:' ) || 0 === strpos( $val, 'data:' ) || 0 === strpos( $val, 'vbscript:' ) ) {
 						$attributes_to_remove[] = $attribute->name;
 					}
@@ -240,6 +237,13 @@ class Media_SVG {
 
 				foreach ( $attributes_to_remove as $attr_name ) {
 					$node->removeAttribute( $attr_name );
+				}
+			}
+
+			// Remove as tags proibidas de forma segura após o loop de atributos.
+			foreach ( $nodes_to_remove as $node ) {
+				if ( $node->parentNode ) {
+					$node->parentNode->removeChild( $node );
 				}
 			}
 		}
